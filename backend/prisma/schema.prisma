@@ -1,0 +1,62 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  nome      String
+  email     String   @unique
+  senha     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Rifa {
+  id            Int           @id @default(autoincrement())
+  nome          String
+  descricao     String?
+  totalBilhetes Int
+  valorBilhete  Float
+  dataSorteio   DateTime
+  status        StatusRifa    @default(ATIVA)
+  ganhadorId    Int?
+  bilhetes      Bilhete[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+}
+
+model Participante {
+  id        Int       @id @default(autoincrement())
+  nome      String
+  telefone  String?
+  email     String?
+  bilhetes  Bilhete[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Bilhete {
+  id             Int           @id @default(autoincrement())
+  numero         Int
+  rifaId         Int
+  rifa           Rifa          @relation(fields: [rifaId], references: [id], onDelete: Cascade)
+  participanteId Int?
+  participante   Participante? @relation(fields: [participanteId], references: [id])
+  pago           Boolean       @default(false)
+  dataPagamento  DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@unique([rifaId, numero])
+}
+
+enum StatusRifa {
+  ATIVA
+  ENCERRADA
+  SORTEADA
+}
